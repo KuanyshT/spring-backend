@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: lecture1
+  profiles:
+    active: dev
+
+app:
+  greeting: Hello
+  max-page-size: 20

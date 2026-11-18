@@ -1,0 +1,9 @@
+server:
+  port: 8080
+
+logging:
+  level:
+    org.example: DEBUG
+
+app:
+  greeting: Hello from DEV

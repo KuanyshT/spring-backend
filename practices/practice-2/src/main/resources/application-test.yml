@@ -1,0 +1,10 @@
+server:
+  port: 8081
+
+logging:
+  level:
+    org.example: INFO
+
+app:
+  greeting: Hello from TEST
+  max-page-size: 5
