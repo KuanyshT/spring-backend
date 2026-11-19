@@ -1,0 +1,128 @@
+### Rooms — list all
+GET {{baseUrl}}/api/v1/rooms
+
+### Rooms — filter by building and capacity
+GET {{baseUrl}}/api/v1/rooms?building=Main&minCapacity=50
+
+### Rooms — create (201 + Location)
+POST {{baseUrl}}/api/v1/rooms
+Content-Type: application/json
+
+{"building": "Main", "number": "610", "capacity": 35}
+
+> {%
+    client.test("201 Created", () => client.assert(response.status === 201));
+    client.global.set("roomId", response.body.id);
+%}
+
+### Rooms — get one
+GET {{baseUrl}}/api/v1/rooms/{{roomId}}
+
+### Rooms — full update (200)
+PUT {{baseUrl}}/api/v1/rooms/{{roomId}}
+Content-Type: application/json
+
+{"building": "Main", "number": "610", "capacity": 45}
+
+### Rooms — 400 validation error
+POST {{baseUrl}}/api/v1/rooms
+Content-Type: application/json
+
+{"building": "", "number": "1", "capacity": 0}
+
+### Rooms — 400 malformed JSON
+POST {{baseUrl}}/api/v1/rooms
+Content-Type: application/json
+
+{"building":
+
+### Rooms — 400 wrong type in path
+GET {{baseUrl}}/api/v1/rooms/abc
+
+### Rooms — 404 not found
+GET {{baseUrl}}/api/v1/rooms/999
+
+### Rooms — 409 duplicate building + number
+POST {{baseUrl}}/api/v1/rooms
+Content-Type: application/json
+
+{"building": "Main", "number": "501", "capacity": 10}
+
+### Rooms — 415 wrong Content-Type
+POST {{baseUrl}}/api/v1/rooms
+Content-Type: text/plain
+
+Main 501
+
+### Bookings — create (201 + Location)
+POST {{baseUrl}}/api/v1/bookings
+Content-Type: application/json
+
+{"roomId": 1, "organizer": "student@kbtu.kz", "purpose": "Study group",
+ "start": "{{day}}T10:00:00", "end": "{{day}}T12:00:00", "attendees": 5}
+
+> {%
+    client.test("201 Created", () => client.assert(response.status === 201));
+    client.global.set("bookingId", response.body.id);
+%}
+
+### Bookings — list all
+GET {{baseUrl}}/api/v1/bookings
+
+### Bookings — get one
+GET {{baseUrl}}/api/v1/bookings/{{bookingId}}
+
+### Bookings — of one room
+GET {{baseUrl}}/api/v1/rooms/1/bookings
+
+### Bookings — 409 overlapping slot (conflictingBookingId in body)
+POST {{baseUrl}}/api/v1/bookings
+Content-Type: application/json
+
+{"roomId": 1, "organizer": "other@kbtu.kz", "purpose": "Club meeting",
+ "start": "{{day}}T11:00:00", "end": "{{day}}T13:00:00", "attendees": 5}
+
+### Bookings — 400 end before start
+POST {{baseUrl}}/api/v1/bookings
+Content-Type: application/json
+
+{"roomId": 1, "organizer": "student@kbtu.kz", "purpose": "Study group",
+ "start": "{{day}}T12:00:00", "end": "{{day}}T10:00:00", "attendees": 5}
+
+### Bookings — 400 more attendees than capacity
+POST {{baseUrl}}/api/v1/bookings
+Content-Type: application/json
+
+{"roomId": 3, "organizer": "student@kbtu.kz", "purpose": "Lecture",
+ "start": "{{day}}T14:00:00", "end": "{{day}}T15:00:00", "attendees": 100}
+
+### Bookings — 404 room does not exist
+POST {{baseUrl}}/api/v1/bookings
+Content-Type: application/json
+
+{"roomId": 999, "organizer": "student@kbtu.kz", "purpose": "Study group",
+ "start": "{{day}}T10:00:00", "end": "{{day}}T11:00:00", "attendees": 5}
+
+### Rooms — 409 delete room that has bookings
+DELETE {{baseUrl}}/api/v1/rooms/1
+
+### Bookings — cancel (PATCH status, 200)
+PATCH {{baseUrl}}/api/v1/bookings/{{bookingId}}
+Content-Type: application/json
+
+{"status": "CANCELLED"}
+
+### Bookings — 400 unknown status value
+PATCH {{baseUrl}}/api/v1/bookings/{{bookingId}}
+Content-Type: application/json
+
+{"status": "APPROVED"}
+
+### Bookings — delete (204)
+DELETE {{baseUrl}}/api/v1/bookings/{{bookingId}}
+
+### Bookings — 404 after delete
+DELETE {{baseUrl}}/api/v1/bookings/{{bookingId}}
+
+### Rooms — delete (204)
+DELETE {{baseUrl}}/api/v1/rooms/{{roomId}}

@@ -1,0 +1,9 @@
+server:
+  port: 8081
+
+logging:
+  level:
+    kz.kbtu: INFO
+
+roombook:
+  max-page-size: 5
