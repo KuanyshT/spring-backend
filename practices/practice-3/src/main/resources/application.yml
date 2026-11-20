@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: roombook
+  profiles:
+    active: dev
+
+roombook:
+  max-page-size: 20
+  notify:
+    telegram:
+      enabled: false
+      chat-id: roombook-admins

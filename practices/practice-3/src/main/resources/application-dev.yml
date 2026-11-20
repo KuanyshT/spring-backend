@@ -1,0 +1,11 @@
+server:
+  port: 8080
+
+logging:
+  level:
+    kz.kbtu: DEBUG
+
+roombook:
+  notify:
+    telegram:
+      enabled: true
