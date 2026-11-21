@@ -1,0 +1,13 @@
+server:
+  port: 8081
+
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:roombook_test}
+
+logging:
+  level:
+    kz.kbtu: INFO
+
+roombook:
+  max-page-size: 5
