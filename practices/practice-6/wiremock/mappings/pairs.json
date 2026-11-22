@@ -1,0 +1,63 @@
+{
+  "mappings": [
+    {
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/api/rooms/Main/501/pairs",
+        "queryParameters": {
+          "date": {
+            "matches": "\\d{4}-\\d{2}-\\d{2}"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": [
+          {
+            "subject": "Algorithms and Data Structures",
+            "from": "09:00",
+            "to": "09:50"
+          },
+          {
+            "subject": "Backend Framework. Spring",
+            "from": "10:00",
+            "to": "11:50"
+          }
+        ]
+      },
+      "priority": 1
+    },
+    {
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/api/rooms/[^/]+/[^/]+/pairs"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": []
+      },
+      "priority": 10
+    },
+    {
+      "request": {
+        "method": "GET",
+        "urlPathPattern": "/api/rooms/Main/502/pairs"
+      },
+      "response": {
+        "status": 200,
+        "fixedDelayMilliseconds": 3000,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": []
+      },
+      "priority": 1
+    }
+  ]
+}
