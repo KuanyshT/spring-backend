@@ -1,0 +1,87 @@
+spring:
+  application:
+    name: roombook
+  profiles:
+    active: dev
+  mvc:
+    problemdetails:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:roombook}
+    username: ${DB_USER:roombook}
+    password: ${DB_PASSWORD}
+    hikari:
+      pool-name: roombook-pool
+      maximum-pool-size: 10
+      connection-timeout: 3000
+      max-lifetime: 1800000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+  cache:
+    type: caffeine
+    cache-names: rooms
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=10m
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all
+      properties:
+        spring.json.add.type.headers: false
+    consumer:
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+        spring.json.trusted.packages: kz.kbtu.roombook.booking.domain
+        spring.json.value.default.type: kz.kbtu.roombook.booking.domain.BookingConfirmed
+  data:
+    web:
+      pageable:
+        max-page-size: ${roombook.max-page-size}
+
+roombook:
+  jwt:
+    public-key: file:${JWT_KEY_DIR}/public.pem
+    private-key: file:${JWT_KEY_DIR}/private.pem
+    issuer: roombook
+    ttl: 15m
+  max-page-size: 20
+  slow-threshold-ms: 500
+  notify:
+    telegram:
+      enabled: false
+      chat-id: roombook-admins
+  timetable:
+    base-url: http://localhost:8089
+    connect-timeout: 1s
+    read-timeout: 2s
+
+resilience4j:
+  retry:
+    instances:
+      timetable:
+        max-attempts: 3
+        wait-duration: 200ms
+        retry-exceptions:
+          - org.springframework.web.client.ResourceAccessException
+          - org.springframework.web.client.HttpServerErrorException
+  circuitbreaker:
+    instances:
+      timetable:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

@@ -1,0 +1,4 @@
+roombook:
+  jwt:
+    public-key: classpath:jwt/test-public.pem
+    private-key: classpath:jwt/test-private.pem
